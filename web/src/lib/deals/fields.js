@@ -15,7 +15,9 @@ import { parseMoney } from './money.js';
  *   expected_close_date?: string,
  *   company_id?: string | null,
  *   contact_id?: string | null,
- *   owner_id?: string | null
+ *   owner_id?: string | null,
+ *   product_id?: string | null,
+ *   quantity?: string
  * }} DealDraft
  */
 
@@ -58,6 +60,7 @@ export function validateDeal(draft) {
     title: title ? tooLong(title, DEAL_LIMITS.title) : t('Enter a title.'),
     currency: currencyOk ? '' : t('Enter a three-letter currency code such as USD.'),
     value: currencyOk ? (parseMoney(text(draft.value), currency).error ?? '') : '',
+    quantity: !text(draft.product_id) || /^[1-9]\d{0,8}$/.test(text(draft.quantity)) ? '' : t('Enter a whole number of units, at least 1.'),
     pipeline_id: text(draft.pipeline_id) ? '' : t('Choose a pipeline.'),
     expected_close_date: checkDate(text(draft.expected_close_date))
   });
@@ -77,6 +80,10 @@ export function dealCreateBody(draft) {
   for (const link of LINKS) {
     const id = text(draft[link]);
     if (id) body[link] = id;
+  }
+  if (text(draft.product_id)) {
+    body.product_id = text(draft.product_id);
+    body.quantity = Number(text(draft.quantity)) || 1;
   }
   return body;
 }

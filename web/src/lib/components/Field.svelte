@@ -11,7 +11,8 @@
    *   hint?: string,
    *   autocomplete?: import('svelte/elements').FullAutoFill,
    *   required?: boolean,
-   *   disabled?: boolean
+   *   disabled?: boolean,
+   *   oninput?: () => void
    * }}
    */
   let {
@@ -23,7 +24,8 @@
     hint = '',
     autocomplete,
     required = false,
-    disabled = false
+    disabled = false,
+    oninput
   } = $props();
 
   let describedBy = $derived([hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined);
@@ -39,6 +41,7 @@
     bind:value
     {autocomplete}
     {disabled}
+    {oninput}
     spellcheck={type === 'text' ? undefined : false}
     autocapitalize={type === 'text' || type === 'tel' ? undefined : 'off'}
     aria-required={required}

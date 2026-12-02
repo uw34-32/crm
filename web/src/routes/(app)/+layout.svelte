@@ -1,6 +1,6 @@
 <script>
   import { t } from '$lib/i18n.svelte.js';
-  import { Kanban, LayoutDashboard, LogOut, Menu, Users, X } from '@lucide/svelte';
+  import { Kanban, LayoutDashboard, LogOut, Menu, Package, Users, X } from '@lucide/svelte';
   import { tick } from 'svelte';
   import { afterNavigate, goto } from '$app/navigation';
   import { page } from '$app/state';
@@ -37,6 +37,7 @@
   const navItems = [
     { href: '/dashboard', label: () => t('Dashboard'), icon: LayoutDashboard },
     { href: '/contacts', label: () => t('Contacts'), icon: Users },
+    { href: '/products', label: () => t('Products'), icon: Package },
     { href: '/pipeline', label: () => t('Pipeline'), icon: Kanban, also: '/deals' }
   ];
 

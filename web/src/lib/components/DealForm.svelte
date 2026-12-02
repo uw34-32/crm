@@ -8,10 +8,11 @@
   import CompanyPicker from '$lib/components/CompanyPicker.svelte';
   import ContactPicker from '$lib/components/ContactPicker.svelte';
   import ErrorNotice from '$lib/components/ErrorNotice.svelte';
+  import ProductSelect from '$lib/components/ProductSelect.svelte';
   import Field from '$lib/components/Field.svelte';
   import { dayKey } from '$lib/activities/timeline.js';
   import { validateDeal } from '$lib/deals/fields.js';
-  import { majorText } from '$lib/deals/money.js';
+  import { majorText, minorUnitDigits } from '$lib/deals/money.js';
   import { members } from '$lib/members.svelte.js';
 
   /** @typedef {import('$lib/deals/fields.js').DealDraft} DealDraft */
@@ -31,7 +32,7 @@
    */
   let { initial = {}, workspaceId, pipelines = [], creating = false, submitLabel, busyLabel, busy = false, formError = '', cancelHref, onsubmit } = $props();
 
-  const order = /** @type {const} */ (['title', 'value', 'currency', 'pipeline_id', 'expected_close_date']);
+  const order = /** @type {const} */ (['title', 'quantity', 'value', 'currency', 'pipeline_id', 'expected_close_date']);
   const draft = $state(
     untrack(() => ({
       title: initial.title ?? '',
@@ -41,11 +42,45 @@
       status: 'won',
       // A new deal records a sale made today unless the date is changed; an edited one keeps its own.
       expected_close_date: initial.expected_close_date ?? (creating ? dayKey(new Date()) : ''),
-      owner_id: initial.owner_id ?? ''
+      owner_id: initial.owner_id ?? '',
+      product_id: '',
+      quantity: '1'
     }))
   );
   let company = $state(untrack(() => (initial.company_id ? { id: initial.company_id, name: initial.company_name ?? t('Linked company') } : null)));
   let contact = $state(untrack(() => (initial.contact_id ? { id: initial.contact_id, name: initial.contact_name ?? t('Linked contact') } : null)));
+  /** @type {{ id: string, name: string, price_minor: number, currency: string, stock: number } | null} */
+  let product = $state(null);
+  // What the product last wrote into the title and the value, so a change a person made
+  // by typing is never overwritten.
+  let autoTitle = '';
+  let autoValue = '';
+
+  function priceText() {
+    if (!product) return '';
+    const units = Number(draft.quantity);
+    const total = Number.isInteger(units) && units > 0 ? product.price_minor * units : product.price_minor;
+    return majorText(total, product.currency).replace(/\.0+$/, '');
+  }
+
+  /** @param {{ id: string, name: string, price_minor: number, currency: string, stock: number } | null} picked */
+  function pickProduct(picked) {
+    product = picked;
+    draft.product_id = picked?.id ?? '';
+    if (!picked) {
+      if (draft.title === autoTitle) draft.title = '';
+      if (draft.value === autoValue) draft.value = '';
+      autoTitle = autoValue = '';
+      return;
+    }
+    draft.currency = picked.currency;
+    if (!draft.title || draft.title === autoTitle) draft.title = autoTitle = picked.name;
+    if (!draft.value || draft.value === autoValue) draft.value = autoValue = priceText();
+  }
+
+  function changeQuantity() {
+    if (product && (!draft.value || draft.value === autoValue)) draft.value = autoValue = priceText();
+  }
   /** @type {Record<string, string>} */
   let errors = $state({});
   /** @type {HTMLElement | null} */
@@ -84,6 +119,12 @@
 {/if}
 
 <form class="section-card section-card-body" novalidate onsubmit={submit}>
+  {#if creating}
+    <ProductSelect id="deal-product" {workspaceId} currency={draft.currency} value={product} onpick={pickProduct} />
+    {#if product}
+      <Field id="deal-quantity" label={t('Quantity')} bind:value={draft.quantity} error={errors.quantity} hint={t('{n} in stock', { n: product.stock })} oninput={() => queueMicrotask(changeQuantity)} />
+    {/if}
+  {/if}
   <Field id="deal-title" label={t('Title')} required bind:value={draft.title} error={errors.title} />
   <div class="row money">
     <Field id="deal-value" label={t('Value')} hint={creating && !errors.value ? undefined : t('In the currency\'s main unit, such as 1250.50.')} bind:value={draft.value} error={errors.value} />
