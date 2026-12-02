@@ -46,3 +46,24 @@ func TestSaleTakesStockAndDeleteReturnsIt(t *testing.T) {
 }
 
 func ptr(s string) *string { return &s }
+
+func TestListDealsFiltersByCloseDate(t *testing.T) {
+	b := newBoard(t)
+	ctx := context.Background()
+	day := func(d string) model.Deal {
+		got, err := b.s.CreateDeal(ctx, b.w.ID, model.DealInput{PipelineID: b.p.ID, Title: d, Currency: "USD", ExpectedCloseDate: &d})
+		if err != nil {
+			t.Fatalf("CreateDeal(%s): %v", d, err)
+		}
+		return got
+	}
+	day("2026-12-01")
+	want := day("2026-12-02")
+	page, err := b.s.ListDeals(ctx, b.w.ID, model.DealFilter{CloseDate: "2026-12-02"}, model.ListParams{})
+	if err != nil {
+		t.Fatalf("ListDeals: %v", err)
+	}
+	if len(page.Items) != 1 || page.Items[0].ID != want.ID {
+		t.Fatalf("got %d deals, want only %s", len(page.Items), want.ID)
+	}
+}

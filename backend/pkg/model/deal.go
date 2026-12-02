@@ -82,4 +82,6 @@ type DealFilter struct {
 	StageID    string
 	OwnerID    string
 	Status     StageKind
+	// CloseDate is YYYY-MM-DD and matches deals whose expected close date is that day.
+	CloseDate string
 }

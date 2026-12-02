@@ -27,7 +27,7 @@ const (
 
 	msgInvalidTitle    = "a title of at most 200 characters is required"
 	msgInvalidCurrency = "currency must be a three-letter code such as USD"
-	msgInvalidFilter   = "pipeline_id, stage_id, and owner_id must be IDs, and status open, won, or lost"
+	msgInvalidFilter   = "pipeline_id, stage_id, and owner_id must be IDs, status open, won, or lost, and close_date a date such as 2027-03-14"
 	msgInvalidPipeline = "pipeline_id is required"
 )
 
@@ -129,6 +129,12 @@ func dealFilter(r *http.Request) (model.DealFilter, bool) {
 	if query.Has("status") {
 		filter.Status = model.StageKind(query.Get("status"))
 		if !filter.Status.Valid() {
+			return model.DealFilter{}, false
+		}
+	}
+	if query.Has("close_date") {
+		filter.CloseDate = query.Get("close_date")
+		if !validCloseDate(filter.CloseDate) {
 			return model.DealFilter{}, false
 		}
 	}

@@ -172,10 +172,11 @@ func (s *Store) ListDeals(ctx context.Context, workspaceID string, filter model.
 			        OR d.title ILIKE $6 ESCAPE '\'
 			        OR co.name ILIKE $6 ESCAPE '\'
 			        OR (ct.first_name || ' ' || ct.last_name) ILIKE $6 ESCAPE '\')
+			   AND ($9::text IS NULL OR d.expected_close_date = $9::text::date)
 			 ORDER BY d.pipeline_id, st.position, d.position, d.id
 			 LIMIT $7 OFFSET $8`,
 			workspaceID, optionalID(filter.PipelineID), optionalID(filter.StageID), optionalID(filter.OwnerID),
-			optionalID(string(filter.Status)), containsPattern(p.Search), p.Limit+1, p.Offset)
+			optionalID(string(filter.Status)), containsPattern(p.Search), p.Limit+1, p.Offset, optionalID(filter.CloseDate))
 		if err != nil {
 			return fmt.Errorf("list deals: %w", err)
 		}
