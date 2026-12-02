@@ -281,7 +281,7 @@ describe('error messages', () => {
     it('translates the messages of the API it knows and passes the others through', async () => {
       setLocale('es', false);
       expect((await failureOf(() => reply(400, { error: 'invalid email or password' }))).message).toBe('correo o contraseña no válidos');
-      expect((await failureOf(() => reply(404, { error: 'workspace not found' }))).message).toBe('workspace no encontrado');
+      expect((await failureOf(() => reply(404, { error: 'workspace not found' }))).message).toBe('espacio no encontrado');
       expect((await failureOf(() => reply(400, { error: 'something new the server says' }))).message).toBe('something new the server says');
       expect((await failureOf(() => reply(500, { error: 'boom' }))).message).toMatch(/servidor/);
     });
