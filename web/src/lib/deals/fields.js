@@ -56,7 +56,7 @@ export function validateDeal(draft) {
   const currencyOk = CURRENCY.test(currency);
   return compact({
     title: title ? tooLong(title, DEAL_LIMITS.title) : t('Enter a title.'),
-    currency: currencyOk ? '' : t('Enter a three-letter currency code such as EUR.'),
+    currency: currencyOk ? '' : t('Enter a three-letter currency code such as USD.'),
     value: currencyOk ? (parseMoney(text(draft.value), currency).error ?? '') : '',
     pipeline_id: text(draft.pipeline_id) ? '' : t('Choose a pipeline.'),
     expected_close_date: checkDate(text(draft.expected_close_date))

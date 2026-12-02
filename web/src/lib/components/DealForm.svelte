@@ -87,7 +87,7 @@
   <Field id="deal-title" label={t('Title')} required bind:value={draft.title} error={errors.title} />
   <div class="row money">
     <Field id="deal-value" label={t('Value')} hint={creating && !errors.value ? undefined : t('In the currency\'s main unit, such as 1250.50.')} bind:value={draft.value} error={errors.value} />
-    <Field id="deal-currency" label={t('Currency')} autocomplete="off" hint={creating && !errors.currency ? undefined : t('Three letters, such as EUR.')} bind:value={draft.currency} error={errors.currency} />
+    <Field id="deal-currency" label={t('Currency')} autocomplete="off" hint={creating && !errors.currency ? undefined : t('Three letters, such as USD.')} bind:value={draft.currency} error={errors.currency} />
   </div>
   {#if creating}
     <div class="row">
