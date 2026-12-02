@@ -262,7 +262,7 @@ export const es = /** @type {Record<string, string>} */ ({
   'Record a sale · CRM': 'Registrar una venta · CRM',
   'More details': 'Más detalles',
   'Fewer details': 'Menos detalles',
-  'A title and a value are enough. It is recorded as a sale already made; choose In progress to follow it on the board.': 'Basta un título y un valor. Se registra como una venta ya hecha; elige En curso para seguirla en el tablero.',
+  'A title and a value are enough. It is recorded as a sale already made.': 'Basta un título y un valor. Se registra como una venta ya hecha.',
   Move: 'Mover',
   'Move {name}': 'Mover {name}',
   'Mark {name} as lost': 'Marcar {name} como perdida',

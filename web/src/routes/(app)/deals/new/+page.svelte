@@ -70,7 +70,7 @@
 
 <div class="animate-in">
   <h1 class="page-title">{t('Record a sale')}</h1>
-  <p class="page-lede">{t('A title and a value are enough. It is recorded as a sale already made; choose In progress to follow it on the board.')}</p>
+  <p class="page-lede">{t('A title and a value are enough. It is recorded as a sale already made.')}</p>
   {#await pipelines}
     <div aria-busy="true">
       <p class="sr-only" role="status">{t('Loading the pipelines')}</p>
