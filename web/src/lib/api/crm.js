@@ -59,7 +59,7 @@ export function productsApi(client) {
 }
 
 /**
- * @typedef {{ pipeline_id?: string, stage_id?: string, owner_id?: string, status?: string, q?: string, limit: number, offset: number }} DealQuery
+ * @typedef {{ pipeline_id?: string, stage_id?: string, owner_id?: string, status?: string, close_date?: string, q?: string, limit: number, offset: number }} DealQuery
  */
 
 /** @param {Client} client */
