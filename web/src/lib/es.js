@@ -37,6 +37,7 @@ export const es = /** @type {Record<string, string>} */ ({
   'Enter your name.': 'Escribe tu nombre.',
   'An account with this email already exists. Sign in instead.': 'Ya existe una cuenta con este correo. Inicia sesión.',
   Language: 'Idioma',
+  Menu: 'Menú',
   Name: 'Nombre',
   'Welcome, {name}.': 'Te damos la bienvenida, {name}.',
   'Your role': 'Tu rol',

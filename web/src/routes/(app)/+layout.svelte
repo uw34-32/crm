@@ -1,6 +1,6 @@
 <script>
   import { t } from '$lib/i18n.svelte.js';
-  import { Building2, Kanban, LayoutDashboard, LogOut, Users } from '@lucide/svelte';
+  import { Kanban, LayoutDashboard, LogOut, Menu, Users, X } from '@lucide/svelte';
   import { tick } from 'svelte';
   import { afterNavigate, goto } from '$app/navigation';
   import { page } from '$app/state';
@@ -15,10 +15,28 @@
 
   let { children } = $props();
 
+  let menuOpen = $state(false);
+  /** @type {HTMLElement | null} */
+  let menuBox = $state(null);
+  /** @type {HTMLButtonElement | null} */
+  let menuButton = $state(null);
+
+  /** @param {KeyboardEvent} event */
+  function menuKey(event) {
+    if (event.key === 'Escape' && menuOpen) {
+      menuOpen = false;
+      menuButton?.focus();
+    }
+  }
+
+  /** @param {MouseEvent} event */
+  function outside(event) {
+    if (menuOpen && menuBox && !event.composedPath().includes(menuBox)) menuOpen = false;
+  }
+
   const navItems = [
     { href: '/dashboard', label: () => t('Dashboard'), icon: LayoutDashboard },
     { href: '/contacts', label: () => t('Contacts'), icon: Users },
-    { href: '/companies', label: () => t('Companies'), icon: Building2 },
     { href: '/pipeline', label: () => t('Pipeline'), icon: Kanban, also: '/deals' }
   ];
 
@@ -67,6 +85,8 @@
   }
 </script>
 
+<svelte:window onkeydown={menuKey} onclick={outside} />
+
 {#if session.user}
   <a class="skip-link" href="#main">{t('Skip to content')}</a>
   <header class="topbar">
@@ -80,14 +100,31 @@
           <a href={item.href} class="topnav-link" aria-current={isCurrent(item) ? 'page' : undefined}>{item.label()}</a>
         {/each}
       </nav>
-      <WorkspaceSwitcher />
-      <LanguageSwitcher />
-      <div class="account">
-        <span class="account-name" title={session.user.email}>{session.user.name}</span>
-        <button type="button" class="btn-ghost sign-out" onclick={handleSignOut}>
-          <LogOut size={18} aria-hidden="true" />
-          <span class="sign-out-label">{t('Sign out')}</span>
+      <div class="menu" style="margin-left:auto" bind:this={menuBox}>
+        <button
+          type="button"
+          class="btn-ghost menu-button"
+          aria-expanded={menuOpen}
+          aria-controls="topbar-menu"
+          aria-label={t('Menu')}
+          bind:this={menuButton}
+          onclick={() => (menuOpen = !menuOpen)}
+        >
+          {#if menuOpen}<X size={20} aria-hidden="true" />{:else}<Menu size={20} aria-hidden="true" />{/if}
         </button>
+        {#if menuOpen}
+          <div id="topbar-menu" class="menu-panel">
+            <WorkspaceSwitcher />
+            <LanguageSwitcher />
+            <div class="account">
+              <span class="account-name" title={session.user.email}>{session.user.name}</span>
+              <button type="button" class="btn-ghost sign-out" onclick={handleSignOut}>
+                <LogOut size={18} aria-hidden="true" />
+                <span>{t('Sign out')}</span>
+              </button>
+            </div>
+          </div>
+        {/if}
       </div>
     </div>
   </header>
@@ -174,8 +211,34 @@
     text-decoration: none;
   }
 
-  .topbar-inner > :global(.switcher) {
-    flex: 1;
+  .menu {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .menu-button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px;
+  }
+
+  .menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: var(--z-nav);
+    width: min(280px, calc(100vw - 32px));
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  }
+
+  .menu-panel > :global(*) {
+    width: 100%;
   }
 
   .topnav {
@@ -250,13 +313,14 @@
   .account {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
-    flex-shrink: 0;
-    margin-left: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
   }
 
   .account-name {
-    max-width: 180px;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -299,17 +363,10 @@
     margin-top: 12px;
   }
 
-  @media (max-width: 820px) {
-    .account-name {
-      display: none;
-    }
-  }
-
   /* Phones navigate from a bottom tab bar, as in contacts; the top bar keeps the
      workspace switcher and the account. */
   @media (max-width: 600px) {
     .brand-name,
-    .account-name,
     .topnav {
       display: none;
     }
@@ -326,21 +383,6 @@
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
-    }
-
-    .sign-out {
-      min-width: 44px;
-      padding: 10px;
-    }
-
-    /* The label stays for screen readers; the icon carries it on screen. */
-    .sign-out-label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
     }
 
     main {
