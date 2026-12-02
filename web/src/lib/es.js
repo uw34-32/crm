@@ -94,6 +94,7 @@ export const es = /** @type {Record<string, string>} */ ({
   Contacts: 'Contactos',
   Companies: 'Empresas',
   Pipeline: 'Tablero',
+  Sales: 'Ventas',
   'Skip to content': 'Saltar al contenido',
   'CRM dashboard': 'Panel del CRM',
   Main: 'Principal',

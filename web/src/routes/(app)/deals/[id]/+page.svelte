@@ -123,7 +123,7 @@
   <NotFound title={t('Deal not found')} backHref={screen.backHref()} backLabel="Back to the pipeline" />
 {:else}
   <div class="detail-header">
-    <a class="btn-ghost" href={screen.backHref()}><ArrowLeft size={18} aria-hidden="true" /> {t('Pipeline')}</a>
+    <a class="btn-ghost" href={screen.backHref()}><ArrowLeft size={18} aria-hidden="true" /> {t('Sales')}</a>
     {#if deal}
       <div class="detail-actions">
         <a class="btn-ghost" href="/deals/{deal.id}/edit"><Pencil size={18} aria-hidden="true" /> {t('Edit')}</a>

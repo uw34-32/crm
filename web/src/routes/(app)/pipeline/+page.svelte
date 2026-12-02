@@ -122,13 +122,13 @@
 </script>
 
 <svelte:head>
-  <title>{board.pipeline ? nameOf(board.pipeline.name) : t('Pipeline')} · {workspaces.current?.name ?? 'CRM'}</title>
+  <title>{board.pipeline ? nameOf(board.pipeline.name) : t('Sales')} · {workspaces.current?.name ?? 'CRM'}</title>
 </svelte:head>
 
 <div class="animate-in">
   <div class="page-header">
     <div class="heading">
-      <h1 class="page-title">{t('Pipeline')}</h1>
+      <h1 class="page-title">{t('Sales')}</h1>
       {#if board.pipelines.length > 1}
         <label class="sr-only" for="pipeline-select">{t('Pipeline')}</label>
         <select

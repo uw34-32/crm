@@ -38,7 +38,7 @@
     { href: '/dashboard', label: () => t('Dashboard'), icon: LayoutDashboard },
     { href: '/contacts', label: () => t('Contacts'), icon: Users },
     { href: '/products', label: () => t('Products'), icon: Package },
-    { href: '/pipeline', label: () => t('Pipeline'), icon: Kanban, also: '/deals' }
+    { href: '/pipeline', label: () => t('Sales'), icon: Kanban, also: '/deals' }
   ];
 
   /** @param {string} path @param {string} href */
