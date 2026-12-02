@@ -40,6 +40,10 @@ func crmFailure(w http.ResponseWriter, op string, err error) {
 		errResp(w, http.StatusNotFound, "pipeline not found")
 	case errors.Is(err, store.ErrStageNotFound):
 		errResp(w, http.StatusNotFound, "stage not found")
+	case errors.Is(err, store.ErrProductNotFound):
+		errResp(w, http.StatusNotFound, "product not found")
+	case errors.Is(err, store.ErrInsufficientStock):
+		errResp(w, http.StatusConflict, "not enough stock")
 	case errors.Is(err, store.ErrDealNotFound):
 		errResp(w, http.StatusNotFound, "deal not found")
 	case errors.Is(err, store.ErrStageNotOpen):

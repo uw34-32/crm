@@ -25,6 +25,9 @@ type Deal struct {
 	ContactID         *string    `json:"contact_id"`
 	ContactName       *string    `json:"contact_name"`
 	OwnerID           *string    `json:"owner_id"`
+	ProductID         *string    `json:"product_id"`
+	ProductName       *string    `json:"product_name"`
+	Quantity          int        `json:"quantity"`
 	Position          int        `json:"position"`
 	CreatedAt         time.Time  `json:"created_at"`
 	UpdatedAt         time.Time  `json:"updated_at"`
@@ -42,6 +45,10 @@ type DealInput struct {
 	CompanyID         *string
 	ContactID         *string
 	OwnerID           *string
+	// ProductID, when set, takes Quantity units out of the product's stock. A zero
+	// Quantity means one.
+	ProductID *string
+	Quantity  int
 }
 
 // DealPatch holds the fields to change. A nil field stays as it is. A date or a link

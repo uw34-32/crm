@@ -193,6 +193,13 @@ func (a *App) Handler() http.Handler {
 			r.With(rateLimit(a.memberLookupLimit, a.trust)).Post("/members", a.addMember)
 			r.Patch("/members/{"+memberParam+"}", a.changeMemberRole)
 			r.Delete("/members/{"+memberParam+"}", a.removeMember)
+			r.Route("/products", func(r chi.Router) {
+				r.Get("/", a.listProducts)
+				r.Post("/", a.createProduct)
+				r.Get("/{"+productParam+"}", a.getProduct)
+				r.Patch("/{"+productParam+"}", a.updateProduct)
+				r.Delete("/{"+productParam+"}", a.deleteProduct)
+			})
 			r.Route("/companies", func(r chi.Router) {
 				r.Get("/", a.listCompanies)
 				r.Post("/", a.createCompany)

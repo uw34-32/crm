@@ -35,21 +35,23 @@ const dealSelect = `
 	SELECT d.id::text, d.workspace_id::text, d.pipeline_id::text, d.stage_id::text, st.kind, d.title, d.value_minor,
 	       d.currency, to_char(d.expected_close_date, 'YYYY-MM-DD'), d.closed_at, d.lost_reason,
 	       d.company_id::text, co.name, d.contact_id::text, btrim(ct.first_name || ' ' || ct.last_name),
-	       d.owner_id::text, d.position, d.created_at, d.updated_at
+	       d.owner_id::text, d.product_id::text, pr.name, d.quantity, d.position, d.created_at, d.updated_at
 	  FROM deals d
 	  JOIN pipeline_stages st
 	    ON st.workspace_id = d.workspace_id AND st.pipeline_id = d.pipeline_id AND st.id = d.stage_id
 	  LEFT JOIN companies co
 	    ON co.workspace_id = d.workspace_id AND co.id = d.company_id AND co.deleted_at IS NULL
 	  LEFT JOIN contacts ct
-	    ON ct.workspace_id = d.workspace_id AND ct.id = d.contact_id AND ct.deleted_at IS NULL`
+	    ON ct.workspace_id = d.workspace_id AND ct.id = d.contact_id AND ct.deleted_at IS NULL
+	  LEFT JOIN products pr
+	    ON pr.workspace_id = d.workspace_id AND pr.id = d.product_id`
 
 func scanDeal(row pgx.Row) (model.Deal, error) {
 	var d model.Deal
 	err := row.Scan(&d.ID, &d.WorkspaceID, &d.PipelineID, &d.StageID, &d.Status, &d.Title, &d.ValueMinor,
 		&d.Currency, &d.ExpectedCloseDate, &d.ClosedAt, &d.LostReason,
 		&d.CompanyID, &d.CompanyName, &d.ContactID, &d.ContactName,
-		&d.OwnerID, &d.Position, &d.CreatedAt, &d.UpdatedAt)
+		&d.OwnerID, &d.ProductID, &d.ProductName, &d.Quantity, &d.Position, &d.CreatedAt, &d.UpdatedAt)
 	return d, err
 }
 
@@ -229,6 +231,15 @@ func startingStage(ctx context.Context, q Querier, workspaceID, pipelineID strin
 func (s *Store) CreateDeal(ctx context.Context, workspaceID string, in model.DealInput) (model.Deal, error) {
 	var d model.Deal
 	err := s.InWorkspace(ctx, workspaceID, func(q Querier) error {
+		quantity := in.Quantity
+		if quantity == 0 {
+			quantity = 1
+		}
+		if in.ProductID != nil {
+			if err := takeStock(ctx, q, workspaceID, *in.ProductID, quantity); err != nil {
+				return err
+			}
+		}
 		if err := holdDealLinks(ctx, q, workspaceID, in.CompanyID, in.ContactID, in.OwnerID); err != nil {
 			return err
 		}
@@ -246,12 +257,12 @@ func (s *Store) CreateDeal(ctx context.Context, workspaceID string, in model.Dea
 		var id string
 		err = q.QueryRow(ctx, `
 			INSERT INTO deals (workspace_id, pipeline_id, stage_id, title, value_minor, currency, expected_close_date,
-			                   company_id, contact_id, owner_id, position)
+			                   company_id, contact_id, owner_id, product_id, quantity, position)
 			VALUES ($1::text::uuid, $2::text::uuid, $3::text::uuid, $4, $5, $6, $7::text::date,
-			        $8::text::uuid, $9::text::uuid, $10::text::uuid, $11)
+			        $8::text::uuid, $9::text::uuid, $10::text::uuid, $11::text::uuid, $12, $13)
 			RETURNING id::text`,
 			workspaceID, in.PipelineID, stageID, in.Title, in.ValueMinor, in.Currency, in.ExpectedCloseDate,
-			in.CompanyID, in.ContactID, in.OwnerID, position).Scan(&id)
+			in.CompanyID, in.ContactID, in.OwnerID, in.ProductID, quantity, position).Scan(&id)
 		if err != nil {
 			return fmt.Errorf("insert deal: %w", err)
 		}
@@ -521,11 +532,12 @@ func (s *Store) DeleteDeal(ctx context.Context, workspaceID, id string) error {
 			return err
 		}
 		var stageID string
-		var position int
+		var position, quantity int
+		var productID *string
 		err := q.QueryRow(ctx, `
-			SELECT stage_id::text, position FROM deals
+			SELECT stage_id::text, position, product_id::text, quantity FROM deals
 			 WHERE workspace_id = $1::text::uuid AND id = $2::text::uuid AND deleted_at IS NULL`,
-			workspaceID, id).Scan(&stageID, &position)
+			workspaceID, id).Scan(&stageID, &position, &productID, &quantity)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrDealNotFound
 		}
@@ -539,6 +551,11 @@ func (s *Store) DeleteDeal(ctx context.Context, workspaceID, id string) error {
 		}
 		if err := closeDealGap(ctx, q, workspaceID, stageID, position); err != nil {
 			return err
+		}
+		if productID != nil {
+			if err := returnStock(ctx, q, workspaceID, *productID, quantity); err != nil {
+				return err
+			}
 		}
 		return unlinkActivities(ctx, q, workspaceID, activityDealLink, id)
 	})

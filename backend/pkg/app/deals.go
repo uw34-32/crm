@@ -42,6 +42,8 @@ type dealRequest struct {
 	CompanyID         optionalString `json:"company_id"`
 	ContactID         optionalString `json:"contact_id"`
 	OwnerID           optionalString `json:"owner_id"`
+	ProductID         optionalString `json:"product_id"`
+	Quantity          optionalInt    `json:"quantity"`
 	PipelineID        optionalString `json:"pipeline_id"`
 	StageID           optionalString `json:"stage_id"`
 	Position          optionalInt    `json:"position"`
@@ -72,6 +74,9 @@ func (d *dealRequest) normalize() string {
 	}
 	if v := d.ValueMinor.Value; v != nil && (*v < 0 || *v > maxDealValueMinor) {
 		return "value_minor must be a whole number from 0 to 999999999999999"
+	}
+	if q := d.Quantity.Value; q != nil && (*q < 1 || *q > maxStock) {
+		return "quantity must be a whole number from 1 to 1000000000"
 	}
 	if d.Currency.Value != nil {
 		*d.Currency.Value = strings.ToUpper(strings.TrimSpace(*d.Currency.Value))
@@ -171,6 +176,10 @@ func (a *App) createDeal(w http.ResponseWriter, r *http.Request) {
 		problem = msgInvalidCurrency
 	case req.PipelineID.Value == nil:
 		problem = msgInvalidPipeline
+	case req.ProductID.Set && req.ProductID.Value == nil, req.Quantity.Set && req.Quantity.Value == nil:
+		problem = "product_id and quantity must not be null"
+	case req.Quantity.Set && !req.ProductID.Set:
+		problem = "quantity needs a product_id"
 	case req.Position.Set || req.LostReason.Set:
 		problem = "a new deal goes at the end of an open stage; position and lost_reason change through a move"
 	}
@@ -184,6 +193,10 @@ func (a *App) createDeal(w http.ResponseWriter, r *http.Request) {
 	}
 	if in.OwnerID == nil {
 		in.OwnerID = &userID
+	}
+	in.ProductID = req.ProductID.Value
+	if req.Quantity.Value != nil {
+		in.Quantity = int(*req.Quantity.Value)
 	}
 	if req.ValueMinor.Value != nil {
 		in.ValueMinor = *req.ValueMinor.Value
@@ -220,6 +233,9 @@ func (d *dealRequest) updateProblem() string {
 	}
 	if d.ValueMinor.Set && d.ValueMinor.Value == nil {
 		return "value_minor must not be null"
+	}
+	if d.ProductID.Set || d.Quantity.Set {
+		return "the product and quantity of a sale are set when it is recorded"
 	}
 	if d.PipelineID.Set || d.StageID.Set || d.Position.Set || d.LostReason.Set {
 		return "a deal stays in its pipeline; stage_id, position, and lost_reason change through a move"
