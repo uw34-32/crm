@@ -47,7 +47,7 @@ export function productsApi(client: Api) {
   };
 }
 
-export type DealQuery = { pipeline_id?: string; stage_id?: string; owner_id?: string; status?: string; q?: string; limit: number; offset: number };
+export type DealQuery = { pipeline_id?: string; stage_id?: string; owner_id?: string; status?: string; close_date?: string; q?: string; limit: number; offset: number };
 
 export function dealsApi(client: Api) {
   return {
