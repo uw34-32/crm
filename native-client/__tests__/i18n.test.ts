@@ -73,6 +73,13 @@ describe('the Spanish table', () => {
   });
 });
 
+describe('the Spanish wording', () => {
+  it('uses plain words in place of the English terms', () => {
+    const values = Object.values(es).map((spanish) => spanish.replace(/\{\w+\}/g, ''));
+    expect(values.filter((spanish) => /\b(deals?|pipelines?|workspaces?)\b/i.test(spanish))).toEqual([]);
+  });
+});
+
 describe('the texts in the code', () => {
   it('all have a Spanish translation', () => {
     const files = (dir: string): string[] =>

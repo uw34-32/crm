@@ -167,7 +167,7 @@ describe('messages in Spanish', () => {
       throw new Error('the request did not fail');
     };
     expect((await failing(400, 'invalid email or password')).message).toBe('correo o contraseña no válidos');
-    expect((await failing(404, 'workspace not found')).message).toBe('workspace no encontrado');
+    expect((await failing(404, 'workspace not found')).message).toBe('espacio no encontrado');
     expect((await failing(400, 'something new the server says')).message).toBe('something new the server says');
     expect((await failing(500, 'boom')).message).toMatch(/servidor/);
   });
