@@ -215,6 +215,13 @@ export const es: Record<string, string> = {
   'Only the first name is required. Someone with one name goes there.': 'Solo el nombre es obligatorio. Quien tenga un solo nombre lo escribe ahí.',
 
   // Deals and the pipeline
+  'Products': 'Productos',
+  'Loading the products': 'Cargando los productos',
+  'What you sell and how many units you have. Selling a product takes units out of stock; deleting that sale puts them back.': 'Lo que vendes y cuántas unidades tienes. Vender un producto descuenta unidades del stock; eliminar esa venta las devuelve.',
+  'Add a product': 'Añadir un producto',
+  'No products yet': 'Aún no hay productos',
+  'Delete product': 'Eliminar producto',
+  'Past sales keep their record.': 'Las ventas anteriores conservan su registro.',
   'Product': 'Producto',
   'No product': 'Sin producto',
   '{n} in stock': '{n} en stock',

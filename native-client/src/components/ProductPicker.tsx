@@ -4,14 +4,14 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { productsApi, type Product } from '../api/crm';
-import { formatMoney, parseMoney } from '../lib/deals/money';
-import { toSentence } from '../lib/forms';
+import { formatMoney } from '../lib/deals/money';
+import type { ProductBody } from '../lib/products';
+import { recordsChanged } from '../lib/records/changes';
 import { session } from '../services';
 import { radius, useTheme } from '../theme';
 import { t } from '../i18n';
-import { Button } from './Button';
 import { ErrorNotice } from './ErrorNotice';
-import { Field } from './Field';
+import { ProductForm } from './ProductForm';
 
 const products = productsApi(session.api);
 
@@ -23,12 +23,6 @@ export function ProductPicker({ workspaceId, currency, value, onPick }: Props) {
   const [loadError, setLoadError] = useState('');
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [name, setName] = useState('');
-  const [price, setPrice] = useState('');
-  const [stock, setStock] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -51,27 +45,12 @@ export function ProductPicker({ workspaceId, currency, value, onPick }: Props) {
     setOpen(false);
   }
 
-  async function register() {
-    const code = currency.trim().toUpperCase() || 'USD';
-    const parsed = parseMoney(price.trim(), code);
-    const units = stock.trim() || '0';
-    const problem = !name.trim() ? t('Enter a name.') : (parsed.error ?? (/^\d{1,9}$/.test(units) ? '' : t('Enter a whole number of units.')));
-    setError(problem);
-    if (problem) return;
-    setBusy(true);
-    try {
-      const created = await products.create(workspaceId, { name: name.trim(), price_minor: parsed.minor ?? 0, currency: code, stock: Number(units) });
-      setList((all) => [...all, created].sort((a, b) => a.name.localeCompare(b.name)));
-      setAdding(false);
-      setName('');
-      setPrice('');
-      setStock('');
-      choose(created);
-    } catch (err) {
-      setError(toSentence(err instanceof Error ? err.message : String(err)));
-    } finally {
-      setBusy(false);
-    }
+  async function register(body: ProductBody) {
+    const created = await products.create(workspaceId, body);
+    recordsChanged();
+    setList((all) => [...all, created].sort((a, b) => a.name.localeCompare(b.name)));
+    setAdding(false);
+    choose(created);
   }
 
   const row = (key: string, label: string, selected: boolean, disabled: boolean, onPress: () => void) => (
@@ -102,14 +81,7 @@ export function ProductPicker({ workspaceId, currency, value, onPick }: Props) {
       ) : null}
       {loadError ? <ErrorNotice message={loadError} onRetry={() => setAttempt((n) => n + 1)} /> : null}
       {adding ? (
-        <View style={[styles.box, { borderColor: theme.border }]}>
-          <Field label={t('Name')} value={name} onChangeText={setName} />
-          <Field label={t('Price')} value={price} onChangeText={setPrice} keyboardType="decimal-pad" />
-          <Field label={t('Units in stock')} value={stock} onChangeText={setStock} keyboardType="number-pad" />
-          {error ? <ErrorNotice message={error} /> : null}
-          <Button label={t('Save product')} busy={busy} onPress={() => void register()} />
-          <Button label={t('Discard product')} variant="secondary" disabled={busy} onPress={() => setAdding(false)} />
-        </View>
+        <ProductForm currency={currency} onSave={register} onCancel={() => setAdding(false)} />
       ) : (
         <Pressable accessibilityRole="button" onPress={() => setAdding(true)} hitSlop={8}>
           <Text style={{ color: theme.accentText, fontSize: 16 }}>{t('Register a product in stock')}</Text>
@@ -122,6 +94,5 @@ export function ProductPicker({ workspaceId, currency, value, onPick }: Props) {
 const styles = StyleSheet.create({
   group: { gap: 8 },
   label: { fontSize: 14, fontWeight: '600' },
-  row: { minHeight: 48, borderWidth: 1, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center' },
-  box: { borderWidth: 1, borderRadius: radius, padding: 12, gap: 12 }
+  row: { minHeight: 48, borderWidth: 1, borderRadius: radius, paddingHorizontal: 14, paddingVertical: 10, justifyContent: 'center' }
 });
