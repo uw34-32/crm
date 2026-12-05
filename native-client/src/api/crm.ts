@@ -35,6 +35,18 @@ export function pipelinesApi(client: Api) {
   };
 }
 
+export type Product = { id: string; name: string; price_minor: number; currency: string; stock: number };
+
+export function productsApi(client: Api) {
+  return {
+    /** By name; the first page is as many as the picker shows. */
+    list: (workspaceId: string) => client.request<Page<Product>>(withQuery(base(workspaceId, 'products'), { limit: MAX_PAGE, offset: 0 })),
+    create: (workspaceId: string, body: Record<string, unknown>) => client.request<Product>(base(workspaceId, 'products'), { method: 'POST', body }),
+    update: (workspaceId: string, id: string, body: Record<string, unknown>) => client.request<Product>(one(workspaceId, 'products', id), { method: 'PATCH', body }),
+    remove: (workspaceId: string, id: string) => client.request<null>(one(workspaceId, 'products', id), { method: 'DELETE' })
+  };
+}
+
 export type DealQuery = { pipeline_id?: string; stage_id?: string; owner_id?: string; status?: string; q?: string; limit: number; offset: number };
 
 export function dealsApi(client: Api) {

@@ -2,6 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 jest.mock('../src/lib/members', () => ({ useMembers: () => ({ members: [], status: 'ready', retry: () => undefined }) }));
 jest.mock('expo-router', () => ({ router: {} }));
+jest.mock('../src/api/crm', () => ({
+  ...jest.requireActual('../src/api/crm'),
+  productsApi: () => ({ list: async () => ({ items: [{ id: 'pr1', name: 'Mug', price_minor: 500, currency: 'USD', stock: 4 }] }) })
+}));
 
 import { DealForm } from '../src/components/DealForm';
 
@@ -43,10 +47,10 @@ describe('the expected close date', () => {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   };
 
-  it('starts as today on a new deal, and the status as won', async () => {
+  it('starts as today on a new deal, which asks for no status', async () => {
     await render(<DealForm workspaceId="w1" creating pipelines={[{ id: 'p1', name: 'Sales' }]} submitLabel="Save" busy={false} error="" onSubmit={() => undefined} onCancel={() => undefined} />);
     expect(screen.getByLabelText('Expected close date').props.value).toBe(today());
-    expect(screen.getByRole('radio', { name: 'Won', checked: true })).toBeTruthy();
+    expect(screen.queryByText('Status')).toBeNull();
   });
 
   it("keeps an edited deal's own date", async () => {
@@ -90,24 +94,32 @@ describe('the extra fields', () => {
   });
 });
 
-describe('the date follows the status', () => {
-  const dateInput = () => screen.getByLabelText('Expected close date');
-  const creating = (onSubmit = jest.fn()) => render(<DealForm workspaceId="w1" creating pipelines={[{ id: 'p1', name: 'Sales' }]} submitLabel="Record sale" busy={false} error="" onSubmit={onSubmit} onCancel={() => undefined} />);
+describe('a new sale', () => {
+  const creating = (onSubmit = jest.fn(), pipelines = [{ id: 'p1', name: 'Sales' }]) =>
+    render(<DealForm workspaceId="w1" creating pipelines={pipelines} submitLabel="Record sale" busy={false} error="" onSubmit={onSubmit} onCancel={() => undefined} />);
 
-  it('is blank for an open deal and today again for a won one, until it is typed', async () => {
+  it('fills the title and value from the product and its quantity', async () => {
+    const onSubmit = jest.fn();
+    await creating(onSubmit);
+    await fireEvent.press(screen.getByRole('button', { name: 'No product' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: /Mug/ }));
+    await fireEvent.changeText(screen.getByLabelText('Quantity'), '3');
+    expect(screen.getByLabelText('Title').props.value).toBe('Mug');
+    expect(screen.getByLabelText('Value').props.value).toBe('15');
+    await fireEvent.press(screen.getByRole('button', { name: 'Record sale' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ product_id: 'pr1', quantity: '3', status: 'won' }));
+  });
+
+  it('keeps a value the person typed', async () => {
     await creating();
-    const today = dateInput().props.value;
-    await fireEvent.press(screen.getByRole('radio', { name: 'In progress' }));
-    expect(dateInput().props.value).toBe('');
-    await fireEvent.press(screen.getByRole('radio', { name: 'Won' }));
-    expect(dateInput().props.value).toBe(today);
-    await fireEvent.changeText(dateInput(), '2027-01-05');
-    await fireEvent.press(screen.getByRole('radio', { name: 'In progress' }));
-    expect(dateInput().props.value).toBe('2027-01-05');
+    await fireEvent.changeText(screen.getByLabelText('Value'), '9');
+    await fireEvent.press(screen.getByRole('button', { name: 'No product' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: /Mug/ }));
+    expect(screen.getByLabelText('Value').props.value).toBe('9');
   });
 
   it('opens the extra fields when the pipeline is the problem', async () => {
-    await render(<DealForm workspaceId="w1" creating pipelines={[]} submitLabel="Record sale" busy={false} error="" onSubmit={() => undefined} onCancel={() => undefined} />);
+    await creating(jest.fn(), []);
     await fireEvent.changeText(screen.getByLabelText('Title'), 'Dress');
     await fireEvent.press(screen.getByRole('button', { name: 'Record sale' }));
     expect(screen.getByRole('button', { name: 'Fewer details' })).toBeTruthy();

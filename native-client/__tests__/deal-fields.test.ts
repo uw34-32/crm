@@ -31,7 +31,7 @@ describe('deal validation', () => {
   it('requires a title within 200 characters, a three-letter currency, and a pipeline', () => {
     expect(validateDeal({ ...draft, title: ' ' })).toEqual({ title: 'Enter a title.' });
     expect(validateDeal({ ...draft, title: 'x'.repeat(201) })).toEqual({ title: 'Use at most 200 characters.' });
-    expect(validateDeal({ ...draft, currency: 'eu' })).toEqual({ currency: 'Enter a three-letter currency code such as EUR.' });
+    expect(validateDeal({ ...draft, currency: 'eu' })).toEqual({ currency: 'Enter a three-letter currency code such as USD.' });
     expect(validateDeal({ ...draft, currency: 'E1R' })).toHaveProperty('currency');
     expect(validateDeal({ ...draft, pipeline_id: '' })).toEqual({ pipeline_id: 'Choose a pipeline.' });
   });
