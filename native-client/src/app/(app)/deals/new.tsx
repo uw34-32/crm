@@ -69,7 +69,7 @@ export default function NewDeal() {
   }
 
   return (
-    <ScreenFrame backLabel={t('Pipeline')} backHref="/pipeline">
+    <ScreenFrame backLabel={t('Sales')} backHref="/pipeline">
       <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
         {t('Record a sale')}
       </Text>

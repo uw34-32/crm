@@ -112,7 +112,7 @@ export default function DealDetail() {
 
   return (
     <ScreenFrame
-      backLabel={t('Pipeline')}
+      backLabel={t('Sales')}
       backHref="/pipeline"
       actions={
         deal ? (

@@ -38,6 +38,7 @@ export const es: Record<string, string> = {
   'Enter your name.': 'Escribe tu nombre.',
   'An account with this email already exists. Sign in instead.': 'Ya existe una cuenta con este correo. Inicia sesión.',
   Language: 'Idioma',
+  Menu: 'Menú',
   Name: 'Nombre',
   'Welcome, {name}.': 'Te damos la bienvenida, {name}.',
   'Your role': 'Tu rol',
@@ -447,8 +448,7 @@ export const es: Record<string, string> = {
   'Loading…': 'Cargando…',
   Today: 'Hoy',
   Yesterday: 'Ayer',
-  'Former member': 'Antiguo miembro',
-  'Signed in as {name} ({email}). Contacts, companies, and the pipeline are in the tabs below.': 'Sesión iniciada como {name} ({email}). Contactos, empresas y el tablero están en las pestañas de abajo.'
+  'Former member': 'Antiguo miembro'
 };
 
 // The names a workspace's first pipeline is created with. Names people choose themselves

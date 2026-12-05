@@ -49,7 +49,7 @@ export default function Pipeline() {
   const header = (
     <View style={styles.header}>
       <Text accessibilityRole="header" style={[styles.title, { color: theme.text }]}>
-        {t('Pipeline')}
+        {t('Sales')}
       </Text>
       {state.pipelines.length > 1 ? (
         <OptionChips
