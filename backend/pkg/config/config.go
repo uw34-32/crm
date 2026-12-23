@@ -52,6 +52,8 @@ type Config struct {
 	CORSOrigins []string
 	// TrustedProxies are the networks whose forwarding headers are believed.
 	TrustedProxies []netip.Prefix
+	// PlatformAdmins are the emails that may see every workspace. None by default.
+	PlatformAdmins []string
 }
 
 var (
@@ -112,6 +114,7 @@ func Load() (Config, error) {
 	if cfg.TrustedProxies, err = parseProxies(os.Getenv("TRUSTED_PROXIES")); err != nil {
 		return cfg, err
 	}
+	cfg.PlatformAdmins = splitList(os.Getenv("PLATFORM_ADMINS"))
 	return cfg, nil
 }
 

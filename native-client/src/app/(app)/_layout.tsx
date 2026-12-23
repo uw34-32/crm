@@ -39,6 +39,7 @@ export default function AppLayout() {
       {list.length === 0 && pathname !== '/workspaces/new' ? <Redirect href="/workspaces/new" /> : null}
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="admin" />
         <Stack.Screen name="workspaces/new" />
         <Stack.Screen name="contacts/new" />
         <Stack.Screen name="contacts/[id]/index" />

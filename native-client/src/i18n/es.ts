@@ -448,7 +448,18 @@ export const es: Record<string, string> = {
   'Loading…': 'Cargando…',
   Today: 'Hoy',
   Yesterday: 'Ayer',
-  'Former member': 'Antiguo miembro'
+  'Former member': 'Antiguo miembro',
+
+  // All businesses (platform admin)
+  'All businesses': 'Todos los negocios',
+  'Loading all businesses': 'Cargando todos los negocios',
+  'All together': 'Todos juntos',
+  Businesses: 'Negocios',
+  'Open deals': 'Ventas abiertas',
+  Members: 'Miembros',
+  '{n} sales': '{n} ventas',
+  'Not found': 'No encontrado',
+  'There are no businesses yet.': 'Todavía no hay negocios.'
 };
 
 // The names a workspace's first pipeline is created with. Names people choose themselves

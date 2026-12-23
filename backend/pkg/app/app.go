@@ -43,6 +43,7 @@ type App struct {
 	rateLimit         int
 	corsOrigins       []string
 	trust             proxyTrust
+	platformAdmins    map[string]bool
 
 	sessionRateLimit      int
 	memberLookupRateLimit int
@@ -178,6 +179,8 @@ func (a *App) Handler() http.Handler {
 			r.With(a.requireAuth).Get("/me", a.me)
 		})
 	})
+
+	r.With(rateLimit(a.workspaceLimit, a.trust), a.requireAuth, a.requirePlatformAdmin).Get("/admin/overview", a.adminOverview)
 
 	r.Route("/workspaces", func(r chi.Router) {
 		r.Use(rateLimit(a.workspaceLimit, a.trust), a.requireAuth)

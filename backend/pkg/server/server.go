@@ -61,6 +61,7 @@ func New(ctx context.Context, cfg config.Config) (*Server, error) {
 				app.WithSessionRateLimit(cfg.SessionRateLimitPerMinute),
 				app.WithCORSOrigins(cfg.CORSOrigins),
 				app.WithTrustedProxies(cfg.TrustedProxies),
+				app.WithPlatformAdmins(cfg.PlatformAdmins),
 			).Handler(),
 			ReadHeaderTimeout: 5 * time.Second,
 			ReadTimeout:       15 * time.Second,

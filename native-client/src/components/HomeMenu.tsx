@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AdminLink } from './AdminLink';
 import { Button } from './Button';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
@@ -38,6 +39,7 @@ export function HomeMenu({ title }: { title: string }) {
           </Text>
           <WorkspaceSwitcher />
           <LanguageSwitcher />
+          <AdminLink />
           <View>
             <Text style={[styles.heading, { color: theme.text }]}>{user?.name}</Text>
             <Text style={{ color: theme.text2 }}>{user?.email}</Text>

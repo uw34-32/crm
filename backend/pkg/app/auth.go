@@ -312,5 +312,8 @@ func (a *App) me(w http.ResponseWriter, r *http.Request) {
 		errResp(w, http.StatusInternalServerError, msgInternal)
 		return
 	}
-	dataResp(w, http.StatusOK, user)
+	dataResp(w, http.StatusOK, struct {
+		model.User
+		PlatformAdmin bool `json:"platform_admin"`
+	}{user, a.platformAdmins[strings.ToLower(user.Email)]})
 }

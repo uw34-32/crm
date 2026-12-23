@@ -49,6 +49,7 @@ Settings come from the environment. `dev.sh` also reads an optional `.env` in th
 | `AUTH_RATE_LIMIT_PER_MINUTE` | `30` | The server's built-in default; per client, on `/auth/register` and `/auth/login`; must be positive |
 | `AUTH_SESSION_RATE_LIMIT_PER_MINUTE` | `600` | The server's built-in default; per client, on session and workspace routes; must be positive |
 | `CORS_ORIGINS` | SvelteKit, Expo web, and Tauri local origins | Comma-separated exact origins; none by default in the server; wildcards are refused |
+| `PLATFORM_ADMINS` | none | Comma-separated emails that may call `GET /admin/overview` (every workspace, its owner, counts, and sales per currency; `?since=` is the start of the viewer's day). Everyone else gets 404. The overview runs through the `platform_overview` SQL function, which needs the migration owner to be a superuser or have `BYPASSRLS` |
 | `TRUSTED_PROXIES` | none | Comma-separated addresses or CIDR prefixes; forwarding headers are ignored unless the peer is listed |
 | `POSTGRES_PASSWORD` | `postgres` | Local only; applied when the volume is first created |
 | `APP_DB_PASSWORD` | `crm_app_local_dev` | Local only; `scripts/bootstrap-db-roles.sh` sets it on every run; keep it URL-safe |
